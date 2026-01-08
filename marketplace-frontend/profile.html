@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile - Marketplace</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        header {
+            background: #1e293b;
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 {
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .profile-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-group label {
+            display: block;
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+
+        .info-group div {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .address-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .address-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            position: relative;
+        }
+
+        .address-card.default {
+            border-color: #6366f1;
+            background: #f5f3ff;
+        }
+
+        .address-card .actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .badge-default {
+            background: #6366f1;
+            color: white;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 99px;
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: #6366f1;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #cbd5e1;
+            color: #64748b;
+        }
+
+        form {
+            display: grid;
+            gap: 1rem;
+            max-width: 500px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        input {
+            padding: 0.6rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            width: 100%;
+        }
+
+        .nav-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-weight: bold;
+            margin-right: 1.5rem;
+        }
+
+        .nav-link:hover {
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div style="display: flex; align-items: center;">
+            <a href="index.html" class="nav-link">← Marketplace</a>
+            <h1>👤 My Profile</h1>
+        </div>
+        <button class="btn btn-outline" style="color: white; border-color: #475569;" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="container">
+        <!-- Profile Info -->
+        <div class="card">
+            <h2>Personal Information</h2>
+            <div class="profile-info" id="profileInfo">
+                <div class="info-group">
+                    <label>Full Name</label>
+                    <div id="uName">Loading...</div>
+                </div>
+                <div class="info-group">
+                    <label>Email Address</label>
+                    <div id="uEmail">...</div>
+                </div>
+                <div class="info-group">
+                    <label>Role</label>
+                    <div id="uRole">...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address Book -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="margin: 0; border: none;">📍 Address Book</h2>
+                <button class="btn btn-primary" onclick="showAddForm()">+ Add New Address</button>
+            </div>
+
+            <div id="addressStatus" style="text-align: center; color: #64748b; padding: 2rem; display: none;">
+                Loading addresses...
+            </div>
+
+            <div id="addressList" class="address-list">
+                <!-- Addresses injected here -->
+            </div>
+        </div>
+
+        <!-- Add Address Form (Hidden by default) -->
+        <div id="addAddressModal" class="card" style="display: none;">
+            <h2>Add New Address</h2>
+            <form id="addressForm">
+                <input type="text" id="fullName" placeholder="Full Name" required>
+                <input type="text" id="phone" placeholder="Phone Number" required>
+                <input type="text" id="addressLine1" placeholder="Address Line 1" required>
+                <input type="text" id="addressLine2" placeholder="Address Line 2 (Optional)">
+                <div class="form-row">
+                    <input type="text" id="city" placeholder="City" required>
+                    <input type="text" id="state" placeholder="State/Province" required>
+                </div>
+                <div class="form-row">
+                    <input type="text" id="postalCode" placeholder="Postal Code" required>
+                    <input type="text" id="country" placeholder="Country" required>
+                </div>
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" id="isDefault" style="width: auto;"> Set as default address
+                </label>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="submit" class="btn btn-primary">Save Address</button>
+                    <button type="button" class="btn btn-outline" onclick="hideAddForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="api.js"></script>
+    <script>
+        window.addEventListener('load', () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user) window.location.href = 'login.html';
+
+            loadProfile();
+            loadAddresses();
+        });
+
+        async function loadProfile() {
+            try {
+                const res = await api.get('/users/profile');
+                const user = res.data;
+                document.getElementById('uName').textContent = user.name;
+                document.getElementById('uEmail').textContent = user.email;
+                document.getElementById('uRole').textContent = user.role;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadAddresses() {
+            const list = document.getElementById('addressList');
+            const status = document.getElementById('addressStatus');
+            list.innerHTML = '';
+            status.style.display = 'block';
+
+            try {
+                const res = await api.get('/addresses');
+                const addresses = res.data;
+                status.style.display = 'none';
+
+                if (addresses.length === 0) {
+                    list.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #94a3b8;">No addresses saved yet.</p>';
+                    return;
+                }
+
+                addresses.forEach(addr => {
+                    const div = document.createElement('div');
+                    div.className = `address-card ${addr.isDefault ? 'default' : ''}`;
+                    div.innerHTML = `
+                        ${addr.isDefault ? '<span class="badge-default">Default</span>' : ''}
+                        <div style="font-weight: bold; margin-bottom: 0.5rem;">${addr.fullName}</div>
+                        <div style="font-size: 0.9rem; color: #475569;">
+                            ${addr.addressLine1}${addr.addressLine2 ? ', ' + addr.addressLine2 : ''}<br>
+                            ${addr.city}, ${addr.state} ${addr.postalCode}<br>
+                            ${addr.country}
+                        </div>
+                        <div style="font-size: 0.875rem; margin-top: 0.5rem; color: #64748b;">📞 ${addr.phone}</div>
+                        <div class="actions">
+                            <button class="btn btn-danger" onclick="deleteAddress(${addr.id})" style="padding: 4px 10px; font-size: 11px;">Delete</button>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch (err) {
+                status.textContent = 'Error loading addresses.';
+            }
+        }
+
+        function showAddForm() {
+            document.getElementById('addAddressModal').style.display = 'block';
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function hideAddForm() {
+            document.getElementById('addAddressModal').style.display = 'none';
+            document.getElementById('addressForm').reset();
+        }
+
+        document.getElementById('addressForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                fullName: document.getElementById('fullName').value,
+                phone: document.getElementById('phone').value,
+                addressLine1: document.getElementById('addressLine1').value,
+                addressLine2: document.getElementById('addressLine2').value,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                postalCode: document.getElementById('postalCode').value,
+                country: document.getElementById('country').value,
+                isDefault: document.getElementById('isDefault').checked
+            };
+
+            try {
+                await api.post('/addresses', data);
+                hideAddForm();
+                loadAddresses();
+            } catch (err) {
+                alert('Error saving address');
+            }
+        });
+
+        async function deleteAddress(id) {
+            if (!confirm('Remove this address?')) return;
+            try {
+                await api.delete(`/addresses/${id}`);
+                loadAddresses();
+            } catch (err) {
+                alert('Error deleting address');
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+
+</html>

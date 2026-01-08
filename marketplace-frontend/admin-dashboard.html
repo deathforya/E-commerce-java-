@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+        }
+
+        .navbar {
+            background: #667eea;
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .logout-btn {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .welcome {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #ddd;
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-approve {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-reject {
+            background: #f44336;
+            color: white;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .badge-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <h2>📊 Admin Dashboard</h2>
+        <div>
+            <span id="adminName">Admin</span> |
+            <button class="logout-btn" style="background: #ffffff; color: #667eea; margin-right: 10px;"
+                onclick="window.location.href='profile.html'">👤 Profile</button>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="welcome">
+            <h2>Welcome back, <span id="welcomeName">Admin</span>! 👋</h2>
+            <p>Manage your e-commerce platform</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>👥 Users</h3>
+                <div class="number" id="totalUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>🏪 Sellers</h3>
+                <div class="number" id="totalSellers">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>📦 Products</h3>
+                <div class="number" id="totalProducts">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>📋 Orders</h3>
+                <div class="number" id="totalOrders">0</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>⏳ Pending Sellers</h2>
+            <table id="sellersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="sellerBody">
+                    <tr>
+                        <td colspan="6" class="no-data">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>📦 All Products</h2>
+            <table id="productsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Seller</th>
+                    </tr>
+                </thead>
+                <tbody id="productBody">
+                    <tr>
+                        <td colspan="6" class="no-data">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>📋 All Users</h2>
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="userBody">
+                    <tr>
+                        <td colspan="6" class="no-data">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>📋 Platform Orders</h2>
+            <table id="ordersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="orderBody">
+                    <tr>
+                        <td colspan="5" class="no-data">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Check Auth
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            if (!token || !user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            const userData = JSON.parse(user);
+            if (userData.role !== 'ADMIN') {
+                window.location.href = 'login.html';
+                return;
+            }
+            document.getElementById('adminName').textContent = userData.name;
+            document.getElementById('welcomeName').textContent = userData.name;
+            loadData();
+        }
+
+        // Load All Data
+        async function loadData() {
+            const token = localStorage.getItem('token');
+            const API = 'http://localhost:8080/api/admin';
+
+            try {
+                // Load Sellers
+                const sellersRes = await fetch(`${API}/sellers`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const sellers = await sellersRes.json();
+
+                // Assuming the backend returns sellers with approvalStatus via SellerProfile
+                // The current AdminController.getAllSellers returns a list of maps
+                document.getElementById('totalSellers').textContent = sellers.length;
+
+                const pending = sellers.filter(s => s.approvalStatus === 'PENDING');
+                let sellerHTML = pending.length > 0 ? '' : '<tr><td colspan="6" class="no-data">No pending sellers</td></tr>';
+
+                pending.forEach(seller => {
+                    sellerHTML += `
+                        <tr>
+                            <td>${seller.id}</td>
+                            <td>${seller.name}</td>
+                            <td>${seller.email}</td>
+                            <td>${seller.phone || 'N/A'}</td>
+                            <td><span class="badge badge-pending">Pending</span></td>
+                            <td>
+                                <button class="btn btn-approve" onclick="approveSeller(${seller.id})">Approve</button>
+                                <button class="btn btn-reject" onclick="rejectSeller(${seller.id})">Reject</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('sellerBody').innerHTML = sellerHTML;
+
+                // Load Products
+                const productsRes = await fetch(`${API}/products`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const products = await productsRes.json();
+                document.getElementById('totalProducts').textContent = products.length;
+
+                let productHTML = products.length > 0 ? '' : '<tr><td colspan="6" class="no-data">No products</td></tr>';
+                products.slice(0, 10).forEach(p => {
+                    productHTML += `
+                        <tr>
+                            <td>${p.id}</td>
+                            <td>${p.title}</td>
+                            <td>${p.category}</td>
+                            <td>₹${p.price}</td>
+                            <td>${p.stockQuantity}</td>
+                            <td>${p.seller ? p.seller.id : 'N/A'}</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('productBody').innerHTML = productHTML;
+
+                // Load Users
+                const usersRes = await fetch(`${API}/users`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const users = await usersRes.json();
+                document.getElementById('totalUsers').textContent = users.length;
+
+                let userHTML = users.length > 0 ? '' : '<tr><td colspan="6" class="no-data">No users</td></tr>';
+                users.slice(0, 10).forEach(u => {
+                    userHTML += `
+                        <tr>
+                            <td>${u.id}</td>
+                            <td>${u.name}</td>
+                            <td>${u.email}</td>
+                            <td>${u.phone || 'N/A'}</td>
+                            <td>${u.role}</td>
+                            <td>${new Date(u.createdAt).toLocaleDateString()}</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('userBody').innerHTML = userHTML;
+
+                // Load Orders
+                const ordersRes = await fetch(`http://localhost:8080/api/orders/admin`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const orders = await ordersRes.json();
+                document.getElementById('totalOrders').textContent = orders.length;
+
+                let orderHTML = orders.length > 0 ? '' : '<tr><td colspan="5" class="no-data">No orders</td></tr>';
+                orders.forEach(o => {
+                    orderHTML += `
+                        <tr>
+                            <td>#${o.orderNumber || o.id}</td>
+                            <td>${o.user?.name || 'Guest'}</td>
+                            <td>₹${o.totalAmount}</td>
+                            <td><span class="badge badge-approved">${o.status}</span></td>
+                            <td>${new Date(o.createdAt || o.orderDate).toLocaleDateString()}</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('orderBody').innerHTML = orderHTML;
+
+            } catch (error) {
+                console.error('Error:', error);
+                // alert('Error loading data');
+            }
+        }
+
+        // Approve Seller
+        async function approveSeller(id) {
+            if (!confirm('Approve this seller?')) return;
+            try {
+                const res = await fetch(`http://localhost:8080/api/admin/sellers/${id}/approve`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                if (res.ok) {
+                    alert('✓ Seller approved!');
+                    loadData();
+                }
+            } catch (error) {
+                alert('Error approving seller');
+            }
+        }
+
+        // Reject Seller
+        async function rejectSeller(id) {
+            const reason = prompt('Reason for rejection:');
+            if (reason === null) return;
+
+            try {
+                const res = await fetch(`http://localhost:8080/api/admin/sellers/${id}/reject`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reason: reason })
+                });
+                if (res.ok) {
+                    alert('✓ Seller rejected!');
+                    loadData();
+                }
+            } catch (error) {
+                alert('Error rejecting seller');
+            }
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Logout?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Initialize
+        checkAuth();
+    </script>
+</body>
+
+</html>
